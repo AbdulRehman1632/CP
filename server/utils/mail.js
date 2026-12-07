@@ -1,0 +1,14 @@
+const nodemailer = require('nodemailer');
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587,
+  auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+});
+exports.sendCredentials = (user, tempPassword) => transporter.sendMail({
+  from: process.env.MAIL_FROM, to: user.email,
+  subject: 'Your Tax Magic portal access is ready',
+  html: `<div style="font-family:Arial,sans-serif;max-width:480px">
+    <h2>Welcome to Tax Magic, ${user.name}</h2>
+    <p>Your access has been approved. Sign in at <a href="${process.env.CLIENT_URL}/login">${process.env.CLIENT_URL}/login</a> with:</p>
+    <p><b>Email:</b> ${user.email}<br/><b>Temporary password:</b> ${tempPassword}</p>
+    <p>You will be asked to choose a new password the first time you sign in.</p></div>`,
+});
